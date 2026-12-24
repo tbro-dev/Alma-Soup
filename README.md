@@ -2,16 +2,16 @@
 
 Alma-Soup prepares a fresh AlmaLinux 10 VPS for later application hosting. It updates the operating system, configures the host firewall and Fail2ban, hardens SSH, installs Caddy, and enables automatic DNF updates.
 
-Alma-Soup does **not** install or secure PocketBase, configure your domain, create backups, or configure Hetzner's separate cloud firewall. Follow this guide in order, and do not run the installer until you have verified that you can log in with an SSH key.
+Alma-Soup prepares the server; it does not configure hosted applications, create backups, or configure firewalls outside the server. Follow this guide in order, and do not run the installer until you have verified that you can log in with an SSH key.
 
 ## What you need
 
 - A fresh VPS running **AlmaLinux 10**. These scripts are intended for AlmaLinux 10.
 - A non-root administrator account on the VPS that can use `sudo`. The installer must be started with `sudo` from this account.
-- Access to the VPS provider's web console in case you need to recover access.
+- Access to a server console in case you need to recover access.
 - Git and an SSH client with `ssh` and `ssh-keygen`. On Windows, use Windows PowerShell with OpenSSH Client or Git Bash. Do not run either `PrepareSoup` helper on the VPS.
 
-When configuring your provider's firewall, allow SSH (TCP port 22) so you can connect. HTTP (port 80) and HTTPS (port 443) are needed when you set up a public website. Do not open PocketBase's default port, 8090, to the public internet.
+If there is a separate firewall outside the server, allow SSH (TCP port 22) so you can connect. HTTP (port 80) and HTTPS (port 443) are needed when you set up a public website. Only open other ports when needed.
 
 ## 1. Before you begin: set up and test SSH access
 
@@ -42,11 +42,11 @@ Git Bash on Windows can also run `PrepareSoup.sh`. If Windows blocks the PowerSh
 
 This first copy is on your computer so you can run the helper; you will make another copy on the VPS later.
 
-The helper uses `~/.ssh/id_ed25519` if that key pair already exists. Otherwise, it creates one and asks you to choose a passphrase. It checks that the public and private keys match and restricts access to the private key. It displays the **public** key and pauses so you can add it to your VPS account. It never displays your private key. If your provider can add this key specifically to your non-root administrator account during setup, you can do that; otherwise, use the console steps below.
+The helper uses `~/.ssh/id_ed25519` if that key pair already exists. Otherwise, it creates one and asks you to choose a passphrase. It checks that the public and private keys match and restricts access to the private key. It displays the **public** key and pauses so you can add it to your VPS account. It never displays your private key. If you can add this key specifically to your non-root administrator account during setup, you can do that; otherwise, use the console steps below.
 
 ### Add the public key to your VPS account
 
-Copy the public key printed by `PrepareSoup.sh`, open the VPS provider's web console, and sign in as root (or use `sudo` for the commands below). The key must be added to the non-root administrator account that you will use to run the installer.
+Copy the public key printed by the preparation helper, open the server console, and sign in as root (or use `sudo` for the commands below). The key must be added to the non-root administrator account that you will use to run the installer.
 
 In the commands below, replace `YOUR_USER` with the name of your non-root administrator account. These commands assume that account's home directory is `/home/YOUR_USER`.
 
@@ -64,13 +64,13 @@ chown -R "$YOUR_USER:$YOUR_USER" "/home/$YOUR_USER/.ssh"
 chmod 600 "/home/$YOUR_USER/.ssh/authorized_keys"
 ```
 
-If the account's home directory is not `/home/YOUR_USER`, use its actual home directory in these commands. If you do not have a non-root account with `sudo` access, stop and ask your server administrator or provider for help setting one up.
+If the account's home directory is not `/home/YOUR_USER`, use its actual home directory in these commands. If you do not have a non-root account with `sudo` access, stop and ask your server administrator for help setting one up.
 
 ### Finish the connection test
 
 Return to the terminal running the preparation script and press **Enter**. Enter the administrator username and VPS IP address when asked. If SSH asks whether to trust the server, verify that it is your VPS before accepting. The helper first tests key-only SSH authentication, then opens an interactive session; it will not fall back to your account password. A passphrase-protected key may prompt for its passphrase more than once.
 
-Keep this SSH session open throughout installation. If the script reports that key login failed, stop and check the username, server address, and `authorized_keys` entry. Do not run the installer until the test succeeds. Keep the provider's recovery console available as well.
+Keep this SSH session open throughout installation. If the script reports that key login failed, stop and check the username, server address, and `authorized_keys` entry. Do not run the installer until the test succeeds. Keep the recovery console available as well.
 
 ## 2. Download Alma-Soup to the VPS
 
@@ -119,11 +119,11 @@ sudo ./ValidateSoup.sh
 
 Look for `[PASS]` messages and the final `VALIDATION SUCCESSFUL` summary. If you see `[FAIL]`, save the error message and investigate before deploying an application.
 
-The validation script checks the local operating system, installed packages, service status, and selected configuration. It does not test access from outside the server, check Hetzner's cloud firewall, prove that a new SSH login works, enforce SELinux, or check backups. Do those checks separately.
+The validation script checks the local operating system, installed packages, service status, and selected configuration. It does not test access from outside the server, check any separate firewall, prove that a new SSH login works, enforce SELinux, or check backups. Do those checks separately.
 
 ## 5. Next steps
 
-Alma-Soup is only the host setup. Before putting PocketBase online, separately configure and test its loopback-only binding, Caddy reverse proxy and HTTPS, restricted admin access, and backups with a tested restore process. Confirm from outside the VPS that port 8090 is not reachable.
+Alma-Soup handles the initial server setup. Before deploying anything, review the firewall and Caddy configuration, test access from outside the server, and arrange backups with a tested restore process.
 
 ## Troubleshooting
 
