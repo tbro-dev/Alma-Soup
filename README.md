@@ -87,7 +87,9 @@ cd Alma-Soup
 Make the scripts executable and check their syntax:
 
 ```bash
+sudo dnf install -y dos2unix
 chmod +x InstallSoup.sh ValidateSoup.sh
+dos2unix InstallSoup.sh ValidateSoup.sh
 bash -n InstallSoup.sh
 bash -n ValidateSoup.sh
 ```
